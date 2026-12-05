@@ -1,0 +1,41 @@
+{
+  "name": "code-portal",
+  "displayName": "Code Portal",
+  "description": "Send a selected React Native element's source location to Claude Code.",
+  "version": "0.1.7",
+  "publisher": "armata99",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/armata99/react-native-code-portal.git",
+    "directory": "vscode-extension"
+  },
+  "engines": {"vscode": "^1.90.0"},
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "files": ["extension.js", "README.md", "LICENSE"],
+  "contributes": {
+    "configuration": {
+      "title": "Code Portal",
+      "properties": {
+        "codePortal.metroUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8081",
+          "description": "Metro URL used by Code Portal to receive selected source locations."
+        },
+        "codePortal.handoffMode": {
+          "type": "string",
+          "enum": ["selection", "chat", "both"],
+          "enumDescriptions": [
+            "Open Claude and attach the selected source line without inserting a file reference in chat.",
+            "Add the selected file reference to Claude chat without selecting source code.",
+            "Select the source line and add its file-and-line reference to Claude chat."
+          ],
+          "default": "selection",
+          "description": "Choose how Code Portal sends a selected element to Claude Code."
+        }
+      }
+    }
+  }
+}

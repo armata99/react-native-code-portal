@@ -1,0 +1,7 @@
+node_modules/
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+*.vsix
+.DS_Store
+.idea/

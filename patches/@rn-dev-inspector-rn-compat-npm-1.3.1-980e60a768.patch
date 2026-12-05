@@ -1,0 +1,30 @@
+diff --git a/shims/inspectorDataShim.js b/shims/inspectorDataShim.js
+index 9f3ba582500478c110e438015e8dea436028c99b..1c82133643fcfb81f91a648cc296eaac41d0390f 100644
+--- a/shims/inspectorDataShim.js
++++ b/shims/inspectorDataShim.js
+@@ -181,11 +181,24 @@ const NATIVE_NAMES = new Set([
+ ]);
+ 
+ // __callerSource may be an object {fileName,lineNumber,columnNumber} or a JSON string
++// @rn-dev-inspector/babel-plugin 1.3.x writes `Name@file:line:column`, not JSON
++const CALLER_SOURCE_PATTERN = /^([^@]+)@(.+):(\d+):(\d+)$/;
++
+ function parseCallerSourceRaw(props) {
+   try {
+     const cs = props && props.__callerSource;
+     if (!cs) return null;
+-    return typeof cs === 'string' ? JSON.parse(cs) : cs;
++    if (typeof cs !== 'string') return cs;
++    const match = cs.match(CALLER_SOURCE_PATTERN);
++    if (match) {
++      return {
++        componentName: match[1],
++        fileName: match[2],
++        lineNumber: Number(match[3]),
++        columnNumber: Number(match[4]),
++      };
++    }
++    return JSON.parse(cs);
+   } catch (e) {
+     return null;
+   }

@@ -1,0 +1,63 @@
+{
+  "name": "react-native-code-portal",
+  "version": "1.0.0",
+  "description": "Development-only React Native source picker: tap a view, open its JSX in VS Code, or hand the line to Claude Code.",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./metro": "./metro.js",
+    "./babel-plugin": "./babel-plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.ts",
+    "Inspector.js",
+    "Toolbar.js",
+    "hierarchy.js",
+    "editorActions.js",
+    "routes.js",
+    "metro.js",
+    "babel-plugin.js",
+    "assets",
+    "patches",
+    "LICENSE",
+    "LICENSE.third-party"
+  ],
+  "scripts": {
+    "example": "yarn workspace react-native-code-portal-example"
+  },
+  "keywords": [
+    "react-native",
+    "inspector",
+    "devtools",
+    "source",
+    "vscode",
+    "claude-code"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/armata99/react-native-code-portal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/armata99/react-native-code-portal/issues"
+  },
+  "homepage": "https://github.com/armata99/react-native-code-portal#readme",
+  "author": "armata99",
+  "license": "MIT",
+  "workspaces": [
+    "example"
+  ],
+  "packageManager": "yarn@3.6.4",
+  "peerDependencies": {
+    "@babel/core": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "dependencies": {
+    "@rn-dev-inspector/babel-plugin": "1.3.1",
+    "@rn-dev-inspector/core": "1.3.1",
+    "@rn-dev-inspector/metro-plugin": "1.3.1",
+    "@rn-dev-inspector/rn-compat": "patch:@rn-dev-inspector/rn-compat@npm%3A1.3.1#./patches/@rn-dev-inspector-rn-compat-npm-1.3.1-980e60a768.patch"
+  }
+}
