@@ -15,8 +15,8 @@ context. It only runs in development: release bundles never include it.
   the project's VS Code window to the front.
 - **Send to Claude Code.** The Claude button hands the source line to Claude
   Code in VS Code, through the companion extension.
-- **Find caller.** For a reusable component, it jumps to the place where the
-  component is used, as well as where it is defined.
+- **Go to usage.** For a reusable component, the arrow button beside `</>`
+  jumps to the line that renders it, as well as where it is defined.
 - **Stays out of the way.** The toolbar is compact and draggable, and it works
   in RTL apps. Toggle capture from the dev menu.
 
@@ -127,15 +127,15 @@ The extension polls Metro at `http://127.0.0.1:8081`. Change
 2. Tap any view. It is highlighted, and the toolbar shows its name and source.
 3. Press `</>` to open the line in VS Code, or press the Claude button to send
    it to Claude Code.
-4. Tap the path to expand it. For a reused component, **Find caller** then
-   opens the place where it is used.
+4. For a reused component, press the arrow button (**Go to usage**) to open
+   the line that renders it. Tap the path to expand it.
 5. Drag the toolbar by its grip. Press `⊘` to stop capturing.
 
 Only the VS Code window that has the Metro project open receives the
 selection, so other windows stay untouched.
 
-<!-- GIF 4: tap inside a reused component, expand the path, press Find caller, VS Code jumps to the usage; drag the toolbar around -->
-> 🎬 **GIF placeholder: find caller and drag.** Save it as `docs/find-caller.gif` and replace this block with `![Find caller](docs/find-caller.gif)`.
+<!-- GIF 4: tap inside a reused component, press Go to usage, VS Code jumps to the usage; drag the toolbar around -->
+> 🎬 **GIF placeholder: go to usage and drag.** Save it as `docs/go-to-usage.gif` and replace this block with `![Go to usage](docs/go-to-usage.gif)`.
 
 ## Example app
 

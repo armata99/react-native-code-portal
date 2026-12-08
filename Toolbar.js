@@ -15,6 +15,9 @@ import {openInEditor, sendToClaude} from './editorActions';
 const EDGE_GAP = 12;
 const MAX_TOOLBAR_WIDTH = 350;
 const DRAG_SLOP = 2;
+//long component names wrap to a second line before they are cut off
+const NAME_MAX_LINES = 2;
+const ZERO_WIDTH_SPACE = '​';
 //keeps the grip on screen when the toolbar is dragged to the bottom
 const BOTTOM_RESERVE = 100;
 const IS_RTL = I18nManager.isRTL;
@@ -25,6 +28,13 @@ function clamp(value, max) {
 
 function formatSource(codeInfo) {
   return codeInfo ? `${codeInfo.relativePath}:${codeInfo.lineNumber}` : '';
+}
+
+/**
+ * lets a PascalCase name wrap between its words instead of mid-word
+ */
+function formatName(name) {
+  return name.replace(/([a-z0-9])([A-Z])/g, `$1${ZERO_WIDTH_SPACE}$2`);
 }
 
 function getPathText(item, hasHierarchy) {
@@ -88,24 +98,15 @@ const styles = StyleSheet.create({
   dragHandle: {width: 26, height: 42, alignItems: 'center', justifyContent: 'center'},
   dragHandleText: {color: '#b6b8bd', fontSize: 20},
   details: {flex: 1, minWidth: 0, marginHorizontal: 5},
-  name: {color: '#fff', fontSize: 12.5, fontWeight: '700', writingDirection: 'ltr', textAlign: 'left'},
+  name: {color: '#fff', fontSize: 12.5, lineHeight: 16, fontWeight: '700', writingDirection: 'ltr', textAlign: 'left'},
   pathButton: {alignSelf: 'stretch'},
   path: {color: '#c8c9cc', fontSize: 12.5, lineHeight: 17, marginTop: 4, writingDirection: 'ltr', textAlign: 'left'},
-  //floats under the card, on the app's start side
-  callSiteButton: {
-    ...FLOATING_SURFACE,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 6,
-    borderRadius: 8,
-  },
-  callSiteText: {color: '#fff', fontSize: 11, fontWeight: '600', writingDirection: 'ltr'},
   iconButton: {width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 8},
   stopButton: {backgroundColor: '#4b4d51', marginEnd: 5},
   openButton: {backgroundColor: '#0A84FF'},
+  usageButton: {backgroundColor: '#5E5CE6', marginStart: 4},
   claudeButton: {backgroundColor: '#D97757', marginStart: 4},
-  claudeIcon: {width: 18, height: 18},
+  buttonIcon: {width: 18, height: 18},
   openGlyph: {color: '#fff', fontSize: 13, fontWeight: '700', fontFamily: 'monospace'},
   stopGlyph: {color: '#fff', fontSize: 18, fontWeight: '600'},
 });
@@ -115,7 +116,6 @@ const styles = StyleSheet.create({
  */
 export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
   const [isFullPathShown, setIsFullPathShown] = useState(false);
-  const [isPathActionShown, setIsPathActionShown] = useState(false);
   const {width: screenWidth, height: screenHeight} = useWindowDimensions();
   const toolbarWidth = Math.min(MAX_TOOLBAR_WIDTH, screenWidth - 2 * EDGE_GAP);
   const {left, top, panHandlers} = useDraggablePosition(screenWidth - toolbarWidth, screenHeight - BOTTOM_RESERVE);
@@ -126,12 +126,11 @@ export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
 
   useEffect(() => {
     setIsFullPathShown(false);
-    setIsPathActionShown(false);
-  }, [item?.name, source, callSite]);
+  }, [item?.name, source]);
 
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-      {/* onLayout covers the card and the caller button, so capture leaves both to the toolbar */}
+      {/* onLayout covers the whole card, so capture leaves it to the toolbar */}
       <View pointerEvents="box-none" style={[styles.toolbar, {left, top, width: toolbarWidth}]} onLayout={onLayout}>
         <View style={styles.card}>
           <View style={styles.topRow}>
@@ -139,8 +138,8 @@ export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
               <Text style={styles.dragHandleText}>⠿</Text>
             </View>
             <View style={styles.details}>
-              <Text style={styles.name} numberOfLines={1}>
-                {item?.name ?? 'Tap a view'}
+              <Text style={styles.name} numberOfLines={NAME_MAX_LINES}>
+                {item?.name ? formatName(item.name) : 'Tap a view'}
               </Text>
             </View>
             <TouchableOpacity
@@ -159,12 +158,23 @@ export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
                   onPress={() => openInEditor(item.codeInfo)}>
                   <Text style={styles.openGlyph}>{'</>'}</Text>
                 </TouchableOpacity>
+                {hasCallSite && (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Go to usage"
+                    accessibilityHint="Opens the line that renders this component"
+                    style={[styles.iconButton, styles.usageButton]}
+                    onPress={() => openInEditor(item.callSiteInfo)}>
+                    <Image source={require('./assets/usage-arrow.png')} style={styles.buttonIcon} resizeMode="contain" />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   activeOpacity={0.8}
                   accessibilityLabel="Send to Claude Code"
                   style={[styles.iconButton, styles.claudeButton]}
                   onPress={() => sendToClaude(item.codeInfo)}>
-                  <Image source={require('./assets/claude-mark.png')} style={styles.claudeIcon} resizeMode="contain" />
+                  <Image source={require('./assets/claude-mark.png')} style={styles.buttonIcon} resizeMode="contain" />
                 </TouchableOpacity>
               </>
             )}
@@ -175,10 +185,7 @@ export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
             accessibilityHint="Tap to expand or collapse the file path"
             activeOpacity={0.8}
             style={styles.pathButton}
-            onPress={() => {
-              setIsFullPathShown(isShown => !isShown);
-              setIsPathActionShown(true);
-            }}>
+            onPress={() => setIsFullPathShown(isShown => !isShown)}>
             <Text
               style={styles.path}
               numberOfLines={isFullPathShown ? undefined : 1}
@@ -187,16 +194,6 @@ export function Toolbar({item, hasHierarchy, onDisable, onLayout}) {
             </Text>
           </TouchableOpacity>
         </View>
-        {isPathActionShown && hasCallSite && (
-          <TouchableOpacity
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Find caller"
-            style={styles.callSiteButton}
-            onPress={() => openInEditor(item.callSiteInfo)}>
-            <Text style={styles.callSiteText}>Find caller</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </View>
   );

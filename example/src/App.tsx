@@ -14,7 +14,7 @@ const INITIAL_TASKS: Task[] = [
   { id: 'tap', title: 'Tap a view to see where it is written', isDone: false },
   { id: 'open', title: 'Open that line in VS Code', isDone: false },
   { id: 'claude', title: 'Send the line to Claude Code', isDone: false },
-  { id: 'caller', title: 'Tap the path, then "Find caller"', isDone: false },
+  { id: 'usage', title: 'Press the arrow to go to usage', isDone: false },
 ];
 
 function TaskList() {
