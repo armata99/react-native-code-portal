@@ -31,8 +31,15 @@
     "react-native",
     "inspector",
     "devtools",
+    "react-native-inspector",
+    "component-inspector",
+    "source-picker",
     "source",
+    "jsx",
+    "metro",
+    "babel-plugin",
     "vscode",
+    "vscode-extension",
     "claude-code"
   ],
   "repository": {
